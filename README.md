@@ -1,8 +1,15 @@
 # expo-supabase-starter
 
-A starter template for building native apps with Expo and Supabase.
+Comprehensive starter template for building native apps with Expo and Supabase.
 
-## Quick Start
+## Features
+
+- Expo + HeroUI Native
+- Agent skills
+- oxlint + oxfmt
+- VS Code + Zed
+
+## Getting Started
 
 ```bash
 git clone https://github.com/natebabyak/expo-supabase-starter.git
