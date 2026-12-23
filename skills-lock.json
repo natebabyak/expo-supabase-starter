@@ -13,6 +13,13 @@
       "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
       "source": "supabase/agent-skills",
       "sourceType": "github"
+    },
+    "uniwind": {
+      "commit": "7a921409beca62e96099055ef2c56d2ca936b658",
+      "computedHash": "43835f77c461e5bffe31e69358b0be2c089b9d05f2068026e731da66df97e3d7",
+      "skillPath": "skills/uniwind/SKILL.md",
+      "source": "uni-stack/uniwind",
+      "sourceType": "github"
     }
   },
   "version": 2

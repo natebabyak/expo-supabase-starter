@@ -3,16 +3,30 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
+    "@lodev09/react-native-true-sheet": "^4.2.3",
     "@supabase/supabase-js": "^2.121.0",
     "expo": "~58.1.5",
     "expo-sqlite": "~58.0.20",
     "expo-status-bar": "~58.0.6",
+    "heroui-native": "^1.1.2",
     "react": "19.3.0",
     "react-native": "0.88.2",
-    "react-native-url-polyfill": "^4.0.0"
+    "react-native-gesture-handler": "^3.5.1",
+    "react-native-reanimated": "^4.8.1",
+    "react-native-safe-area-context": "^5.11.1",
+    "react-native-screens": "^4.31.0",
+    "react-native-svg": "^15.16.2",
+    "react-native-url-polyfill": "^4.0.0",
+    "react-native-worklets": "^0.5.2",
+    "tailwind-merge": "^3.7.3",
+    "tailwind-variants": "^4.1.0",
+    "tailwindcss": "^4.3.5",
+    "uniwind": "^1.14.1"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "typescript": "~6.0.3"
   },
   "scripts": {
