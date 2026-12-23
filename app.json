@@ -2,10 +2,11 @@
   "expo": {
     "name": "expo-supabase-starter",
     "slug": "expo-supabase-starter",
+    "scheme": "expo-supabase-starter",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
     },
@@ -21,6 +22,9 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": ["expo-sqlite"]
+    "plugins": ["expo-sqlite", "expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

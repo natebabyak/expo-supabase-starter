@@ -1,0 +1,14 @@
+project_id = "expo-supabase-starter"
+
+# Supabase Auth calls this function without a user JWT. The function verifies
+# the webhook signature itself.
+[functions.send-email]
+verify_jwt = false
+
+# Off by default so local development keeps using the local mail catcher. To send
+# real emails locally, set this to true and put SEND_EMAIL_HOOK_SECRET in both the
+# root .env (read by this file) and supabase/functions/.env (read by the function).
+[auth.hook.send_email]
+enabled = false
+uri = "http://host.docker.internal:54321/functions/v1/send-email"
+secrets = "env(SEND_EMAIL_HOOK_SECRET)"
