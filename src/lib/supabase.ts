@@ -1,4 +1,5 @@
 import "expo-sqlite/localStorage/install";
+import "./crypto-polyfill";
 import { createClient } from "@supabase/supabase-js";
 import { AppState, Platform } from "react-native";
 
@@ -11,6 +12,8 @@ export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,
+    // Deep links carry a one-time code instead of the session tokens.
+    flowType: "pkce",
   },
 });
 

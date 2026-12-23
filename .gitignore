@@ -46,6 +46,9 @@ supabase/.temp/
 /android
 # @generated expo skills start
 .agents/skills/expo-sqlite
+.agents/skills/react-native-nitro-google-signin
 .claude/skills/expo-sqlite
+.claude/skills/react-native-nitro-google-signin
 .grok/skills/expo-sqlite
+.grok/skills/react-native-nitro-google-signin
 # @generated expo skills end

@@ -1,6 +1,6 @@
 import "../../global.css";
 import { focusManager, QueryClientProvider } from "@tanstack/react-query";
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { HeroUINativeProvider } from "heroui-native";
 import { useEffect } from "react";
@@ -8,6 +8,11 @@ import { AppState, type AppStateStatus, Platform, useColorScheme } from "react-n
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { queryClient } from "@/lib/query-client";
+import { AuthProvider, useAuth } from "@/providers/auth-provider";
+
+// Stay on the splash screen until the stored session is read, to avoid a
+// flash of the login screen.
+void SplashScreen.preventAutoHideAsync();
 
 // Refetch stale queries when the app returns to the foreground. React Query
 // already handles window focus on web.
@@ -30,14 +35,45 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
           <HeroUINativeProvider>
-            <Stack>
-              <Stack.Screen name="index" options={{ title: "Home" }} />
-              <Stack.Screen name="login" options={{ title: "Log in" }} />
-            </Stack>
+            <AuthProvider>
+              <RootNavigator />
+            </AuthProvider>
             <StatusBar style="auto" />
           </HeroUINativeProvider>
         </ThemeProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>
+  );
+}
+
+function RootNavigator() {
+  const { session, isLoading, isPasswordRecovery } = useAuth();
+
+  useEffect(() => {
+    if (!isLoading) SplashScreen.hide();
+  }, [isLoading]);
+
+  if (isLoading) return null;
+
+  return (
+    <Stack>
+      <Stack.Protected guard={!!session && !isPasswordRecovery}>
+        <Stack.Screen name="index" options={{ title: "Home" }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={!!session && isPasswordRecovery}>
+        <Stack.Screen name="reset-password" options={{ title: "Reset password" }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={!session}>
+        <Stack.Screen name="login" options={{ title: "Log in" }} />
+        <Stack.Screen name="sign-up" options={{ title: "Sign up" }} />
+        <Stack.Screen name="forgot-password" options={{ title: "Forgot password" }} />
+        <Stack.Screen name="verify-code" options={{ title: "Check your email" }} />
+      </Stack.Protected>
+
+      {/* Always reachable. Keep last so it's never the fallback screen. */}
+      <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
+    </Stack>
   );
 }

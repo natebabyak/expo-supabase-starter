@@ -12,3 +12,35 @@ verify_jwt = false
 enabled = false
 uri = "http://host.docker.internal:54321/functions/v1/send-email"
 secrets = "env(SEND_EMAIL_HOOK_SECRET)"
+
+# The settings below apply to the local stack. Set the same values in the
+# dashboard for a hosted project.
+[auth]
+# Deep links the app can be sent back to after OAuth or an email link.
+additional_redirect_urls = ["expo-supabase-starter://**"]
+
+[auth.email]
+enable_confirmations = true
+otp_length = 6
+
+# The default templates have only a link. These add the code the app asks for.
+[auth.email.template.confirmation]
+subject = "Confirm your email address"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Reset your password"
+content_path = "./supabase/templates/recovery.html"
+
+# Client IDs and secrets come from the root .env file.
+[auth.external.apple]
+enabled = true
+# Comma separated: the Services ID first (used for Android), then the iOS bundle ID.
+client_id = "env(SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
+
+[auth.external.google]
+enabled = true
+# Comma separated: the web client ID first, then the iOS client ID.
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET)"
