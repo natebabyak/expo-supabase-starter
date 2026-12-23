@@ -14,7 +14,11 @@
     "web": "expo start --web"
   },
   "dependencies": {
+    "@expo/material-symbols": "^0.1.1",
+    "@expo/ui": "~58.2.1",
+    "@formisch/react-native": "^1.2.0",
     "@lodev09/react-native-true-sheet": "^4.2.3",
+    "@shopify/flash-list": "~2.3.2",
     "@supabase/supabase-js": "^2.121.0",
     "@tanstack/react-query": "^5.108.9",
     "expo": "~58.1.5",
@@ -43,7 +47,8 @@
     "tailwind-merge": "^3.7.3",
     "tailwind-variants": "^4.1.0",
     "tailwindcss": "^4.3.5",
-    "uniwind": "^1.14.1"
+    "uniwind": "^1.14.1",
+    "valibot": "^1.6.0"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",

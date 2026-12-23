@@ -46,6 +46,13 @@ export default function RootLayout() {
   );
 }
 
+const sheetOptions = {
+  presentation: "formSheet",
+  headerShown: false,
+  sheetAllowedDetents: "fitToContents",
+  sheetGrabberVisible: true,
+} as const;
+
 function RootNavigator() {
   const { session, isLoading, isPasswordRecovery } = useAuth();
 
@@ -58,7 +65,15 @@ function RootNavigator() {
   return (
     <Stack>
       <Stack.Protected guard={!!session && !isPasswordRecovery}>
-        <Stack.Screen name="index" options={{ title: "Home" }} />
+        <Stack.Screen name="index" options={{ title: "Grocery lists" }} />
+        <Stack.Screen
+          name="lists/[id]"
+          // Only the chevron, with no title beside it.
+          options={{ title: "List", headerBackButtonDisplayMode: "minimal" }}
+        />
+        <Stack.Screen name="new-list" options={sheetOptions} />
+        <Stack.Screen name="join-list" options={sheetOptions} />
+        <Stack.Screen name="add-item" options={sheetOptions} />
       </Stack.Protected>
 
       <Stack.Protected guard={!!session && isPasswordRecovery}>

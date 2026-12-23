@@ -4,8 +4,10 @@ Comprehensive starter template for building native apps with Expo and Supabase.
 
 ## Features
 
+- Shared grocery lists with invite codes and live updates
 - Expo Router + HeroUI Native, with light and dark mode
 - Supabase client + React Query
+- Forms with Formisch, validated by Valibot schemas in `src/lib/schemas.ts`
 - Sign in with Apple, Google, and email + password
 - Supabase Auth emails sent through Resend
 - Agent skills
@@ -25,6 +27,24 @@ bun install
 
 ```bash
 cp .env.example .env.local
+```
+
+## Grocery lists
+
+Anyone signed in can create a list and share its invite code. Items are grouped by category. Members can add, check off, and remove items, and see each other's changes live. Row Level Security limits each list to its members.
+
+The schema is in `supabase/migrations`. To apply it to your hosted project:
+
+```bash
+bunx supabase link --project-ref <project-ref>
+bunx supabase db push
+```
+
+For local development, run `bunx supabase start`. After changing the schema, regenerate the types:
+
+```bash
+bunx supabase gen types typescript --local --schema public > src/lib/database.types.ts
+bunx oxfmt src/lib/database.types.ts
 ```
 
 ## Authentication

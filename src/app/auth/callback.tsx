@@ -1,6 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link, Redirect, useLocalSearchParams } from "expo-router";
 import { Button, Spinner, Typography } from "heroui-native";
-import { useEffect, useState } from "react";
 
 import { AuthScreen } from "@/components/auth-screen";
 import { exchangeCode } from "@/lib/auth";
@@ -10,19 +10,22 @@ import { useAuth } from "@/providers/auth-provider";
 export default function AuthCallbackScreen() {
   const params = useLocalSearchParams<{ code?: string; error_description?: string }>();
   const { session, isPasswordRecovery } = useAuth();
-  const [isDone, setIsDone] = useState(false);
-  const [exchangeError, setExchangeError] = useState<string | null>(null);
+  const code = params.code;
+  const exchange = useQuery({
+    queryKey: ["auth-code", code],
+    queryFn: async () => {
+      await exchangeCode(code!);
+      return true;
+    },
+    enabled: !!code,
+    // A code works only once.
+    retry: false,
+    staleTime: Infinity,
+  });
 
-  useEffect(() => {
-    if (!params.code) return;
-    exchangeCode(params.code)
-      .then(() => setIsDone(true))
-      .catch((error: Error) => setExchangeError(error.message));
-  }, [params.code]);
+  const error = params.error_description ?? exchange.error?.message;
 
-  const error = params.error_description ?? exchangeError;
-
-  if (!error && (isDone || !params.code)) {
+  if (!error && (exchange.isSuccess || !code)) {
     if (isPasswordRecovery) return <Redirect href="/reset-password" />;
     return <Redirect href={session ? "/" : "/login"} />;
   }

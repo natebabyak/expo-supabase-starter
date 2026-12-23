@@ -1,18 +1,18 @@
+import { useMutation } from "@tanstack/react-query";
 import * as AppleAuthentication from "expo-apple-authentication";
-import { Button, Typography } from "heroui-native";
+import { Button, FieldError, Typography } from "heroui-native";
 import { Platform, useColorScheme, View } from "react-native";
 import { GoogleSignInButton } from "react-native-nitro-google-signin";
 
 import { signInWithApple, signInWithGoogle } from "@/lib/auth";
 
-type SocialSignInProps = {
-  disabled: boolean;
-  /** Runs a sign-in with the screen's pending and error handling. */
-  onSignIn: (signIn: () => Promise<void>) => void;
-};
-
-export function SocialSignIn({ disabled, onSignIn }: SocialSignInProps) {
+export function SocialSignIn({ disabled }: { disabled: boolean }) {
   const isDark = useColorScheme() === "dark";
+  const social = useMutation({
+    mutationFn: (signIn: () => Promise<void>) => signIn(),
+    networkMode: "always",
+  });
+  const isDisabled = disabled || social.isPending;
 
   return (
     <View className="gap-3">
@@ -27,11 +27,15 @@ export function SocialSignIn({ disabled, onSignIn }: SocialSignInProps) {
           cornerRadius={24}
           style={{ width: "100%", height: 48 }}
           onPress={() => {
-            if (!disabled) onSignIn(signInWithApple);
+            if (!isDisabled) social.mutate(signInWithApple);
           }}
         />
       ) : (
-        <Button variant="outline" isDisabled={disabled} onPress={() => onSignIn(signInWithApple)}>
+        <Button
+          variant="outline"
+          isDisabled={isDisabled}
+          onPress={() => social.mutate(signInWithApple)}
+        >
           Continue with Apple
         </Button>
       )}
@@ -40,10 +44,11 @@ export function SocialSignIn({ disabled, onSignIn }: SocialSignInProps) {
         signInBehavior="none"
         size="wide"
         colorScheme={isDark ? "dark" : "light"}
-        disabled={disabled}
+        disabled={isDisabled}
         style={{ alignSelf: "center" }}
-        onPress={() => onSignIn(signInWithGoogle)}
+        onPress={() => social.mutate(signInWithGoogle)}
       />
+      <FieldError isInvalid={!!social.error}>{social.error?.message}</FieldError>
       <Typography className="text-muted text-center">or</Typography>
     </View>
   );

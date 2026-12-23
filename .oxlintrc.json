@@ -5,6 +5,7 @@
     "correctness": "error"
   },
   "rules": {},
+  "ignorePatterns": ["src/lib/database.types.ts"],
   "env": {
     "builtin": true
   },
