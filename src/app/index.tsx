@@ -16,7 +16,6 @@ import { View } from "react-native";
 
 import { AddButton } from "@/components/add-button";
 import { SwipeableRow } from "@/components/swipeable-row";
-import { signOut } from "@/lib/auth";
 import type { Tables } from "@/lib/database.types";
 import { leaveList, listsQuery } from "@/lib/lists";
 import { useRefreshOnFocus } from "@/lib/use-refresh-on-focus";
@@ -29,7 +28,6 @@ export default function ListsScreen() {
   const queryClient = useQueryClient();
   const lists = useQuery(listsQuery);
   useRefreshOnFocus(listsQuery.queryKey);
-  const logOut = useMutation({ mutationFn: signOut, networkMode: "always" });
   const leave = useMutation({
     mutationFn: (listId: string) => leaveList(listId, session!.user.id),
     networkMode: "always",
@@ -62,7 +60,7 @@ export default function ListsScreen() {
     [],
   );
 
-  const error = lists.error ?? leave.error ?? logOut.error;
+  const error = lists.error ?? leave.error;
 
   return (
     <>
@@ -74,8 +72,8 @@ export default function ListsScreen() {
           <Stack.Toolbar.MenuAction onPress={() => router.push("/join-list")}>
             Join a list
           </Stack.Toolbar.MenuAction>
-          <Stack.Toolbar.MenuAction onPress={() => logOut.mutate()}>
-            Log out
+          <Stack.Toolbar.MenuAction onPress={() => router.push("/settings")}>
+            Settings
           </Stack.Toolbar.MenuAction>
         </Stack.Toolbar.Menu>
       </Stack.Toolbar>

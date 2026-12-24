@@ -1,15 +1,13 @@
 import "expo-sqlite/localStorage/install";
 import "./crypto-polyfill";
 import { createClient, type Session } from "@supabase/supabase-js";
-import { AppState, Platform } from "react-native";
+import { AppState } from "react-native";
 
 import type { Database } from "./database.types";
-
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL!;
-const supabasePublishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
+import { env } from "./env";
 
 // The same key supabase-js picks by default, named so it can be read below.
-const sessionKey = `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`;
+const sessionKey = `sb-${new URL(env.supabaseUrl).hostname.split(".")[0]}-auth-token`;
 
 /**
  * The session saved on the device, which may have expired. supabase-js reports
@@ -21,7 +19,7 @@ export function getStoredSession(): Session | null {
   return stored ? (JSON.parse(stored) as Session) : null;
 }
 
-export const supabase = createClient<Database>(supabaseUrl, supabasePublishableKey, {
+export const supabase = createClient<Database>(env.supabaseUrl, env.supabasePublishableKey, {
   auth: {
     storage: localStorage,
     storageKey: sessionKey,
@@ -34,12 +32,10 @@ export const supabase = createClient<Database>(supabaseUrl, supabasePublishableK
 });
 
 // Refresh the session only while the app is in the foreground. Register once.
-if (Platform.OS !== "web") {
-  AppState.addEventListener("change", (state) => {
-    if (state === "active") {
-      void supabase.auth.startAutoRefresh();
-    } else {
-      void supabase.auth.stopAutoRefresh();
-    }
-  });
-}
+AppState.addEventListener("change", (state) => {
+  if (state === "active") {
+    void supabase.auth.startAutoRefresh();
+  } else {
+    void supabase.auth.stopAutoRefresh();
+  }
+});

@@ -5,6 +5,7 @@ import * as WebBrowser from "expo-web-browser";
 import { Platform } from "react-native";
 import { GoogleOneTapSignIn, isSuccessResponse } from "react-native-nitro-google-signin";
 
+import { env } from "./env";
 import { supabase } from "./supabase";
 
 /** Where Supabase sends the user back to. Must be in the Auth redirect allow list. */
@@ -83,10 +84,9 @@ export async function signInWithApple() {
 
 /** Native Google sign-in on iOS and Android. Resolves quietly if cancelled. */
 export async function signInWithGoogle() {
-  const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
-  const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+  const { googleWebClientId: webClientId, googleIosClientId: iosClientId } = env;
   if (!webClientId || (Platform.OS === "ios" && !iosClientId)) {
-    throw new Error("Google sign-in is not configured. Set the client IDs in .env.local.");
+    throw new Error("Google sign-in is not configured. Set the client IDs in .env.");
   }
 
   const nonce = await createNonce();
@@ -136,15 +136,22 @@ export async function signOut() {
   if (error) throw error;
 
   // Forget the Google account so the next sign-in shows the picker again.
-  if (process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID) {
+  if (env.googleWebClientId) {
     try {
       GoogleOneTapSignIn.configure({
-        webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-        iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
+        webClientId: env.googleWebClientId,
+        iosClientId: env.googleIosClientId,
       });
       await GoogleOneTapSignIn.signOut();
     } catch (error) {
       console.warn("Could not sign out of Google:", error);
     }
   }
+}
+
+/** Deletes the account for good, then signs out. */
+export async function deleteAccount() {
+  const { error } = await supabase.functions.invoke("delete-account", { method: "POST" });
+  if (error) throw error;
+  await signOut();
 }

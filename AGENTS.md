@@ -37,7 +37,7 @@ Define tables, functions, triggers, grants, and RLS policies in `supabase/schema
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library, run `npx @expo/agent-cli status` to learn whether the app is compatible with Expo Go or needs a development build.
 - Install packages with `npx @expo/agent-cli install <package>`, never with npm, yarn, pnpm, or bun add. It resolves SDK-compatible versions.
-- Before you declare a task done, run `npx @expo/agent-cli typecheck` and `npx @expo/agent-cli lint`.
+- Before you declare a task done, run `bun run typecheck`, `bun run lint`, `bun run format:check` and `bun run test`. Lint is oxlint: don't run `expo lint` or `@expo/agent-cli lint`, which set up ESLint.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies.
 
 <!-- BEGIN EXPO AGENT CLI MANAGED BLOCK -->
@@ -77,9 +77,9 @@ For work on Expo apps or Expo Services, start with the `expo-overview` skill. If
 
 Before using or modifying a package listed below, read its relevant skill for package-specific guidance.
 
-| Package                          | Skill                            | Read                                                                                                                                                                                             |
-| -------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| expo-sqlite                      | expo-sqlite                      | [node_modules/expo-sqlite/skills/expo-sqlite/SKILL.md](node_modules/expo-sqlite/skills/expo-sqlite/SKILL.md)                                                                                     |
+| Package | Skill | Read |
+| --- | --- | --- |
+| expo-sqlite | expo-sqlite | [node_modules/expo-sqlite/skills/expo-sqlite/SKILL.md](node_modules/expo-sqlite/skills/expo-sqlite/SKILL.md) |
 | react-native-nitro-google-signin | react-native-nitro-google-signin | [node_modules/react-native-nitro-google-signin/skills/react-native-nitro-google-signin/SKILL.md](node_modules/react-native-nitro-google-signin/skills/react-native-nitro-google-signin/SKILL.md) |
 
 Run `npx @expo/agent-cli skills:sync` after changing dependencies to refresh this index. Run `npx @expo/agent-cli skills:list` to see available package skills.

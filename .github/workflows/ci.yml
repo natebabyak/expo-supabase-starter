@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - uses: denoland/setup-deno@v2
+      - run: bun install --frozen-lockfile
+      # Generates expo-env.d.ts and the route types, which aren't committed.
+      - run: bunx expo customize tsconfig.json
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run format:check
+      - run: bun run test
+      - name: Typecheck Edge Functions
+        run: |
+          for dir in supabase/functions/*/; do
+            deno check --no-lock --config "${dir}deno.json" "${dir}index.ts"
+          done
+
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bunx supabase db start
+      - run: bunx supabase test db

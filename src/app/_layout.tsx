@@ -1,11 +1,12 @@
 import "../../global.css";
 import { focusManager } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
-import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { HeroUINativeProvider } from "heroui-native";
 import { useEffect } from "react";
-import { AppState, type AppStateStatus, Platform, useColorScheme } from "react-native";
+import { AppState, type AppStateStatus, useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { persistOptions } from "@/lib/persistence";
@@ -16,13 +17,13 @@ import { AuthProvider, useAuth } from "@/providers/auth-provider";
 // flash of the login screen.
 void SplashScreen.preventAutoHideAsync();
 
-// Refetch stale queries when the app returns to the foreground. React Query
-// already handles window focus on web.
+// Refetch stale queries when the app returns to the foreground.
 function onAppStateChange(status: AppStateStatus) {
-  if (Platform.OS !== "web") {
-    focusManager.setFocused(status === "active");
-  }
+  focusManager.setFocused(status === "active");
 }
+
+// Shown if a screen throws while rendering.
+export { ErrorScreen as ErrorBoundary } from "@/components/error-screen";
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
@@ -83,6 +84,7 @@ function RootNavigator() {
         <Stack.Screen name="new-list" options={sheetOptions} />
         <Stack.Screen name="join-list" options={sheetOptions} />
         <Stack.Screen name="add-item" options={sheetOptions} />
+        <Stack.Screen name="settings" options={{ title: "Settings" }} />
       </Stack.Protected>
 
       <Stack.Protected guard={!!session && isPasswordRecovery}>

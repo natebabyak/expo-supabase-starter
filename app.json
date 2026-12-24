@@ -22,9 +22,6 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.example.exposupabasestarter"
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    },
     "plugins": [
       "expo-sqlite",
       "expo-router",
@@ -34,6 +31,17 @@
         "react-native-nitro-google-signin",
         {
           "iosUrlScheme": "com.googleusercontent.apps.YOUR_IOS_CLIENT_ID"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#FFFFFF",
+          "dark": {
+            "backgroundColor": "#000000"
+          }
         }
       ]
     ],
