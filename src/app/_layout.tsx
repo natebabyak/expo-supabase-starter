@@ -1,5 +1,6 @@
 import "../../global.css";
-import { focusManager, QueryClientProvider } from "@tanstack/react-query";
+import { focusManager } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { HeroUINativeProvider } from "heroui-native";
@@ -7,6 +8,7 @@ import { useEffect } from "react";
 import { AppState, type AppStateStatus, Platform, useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
+import { persistOptions } from "@/lib/persistence";
 import { queryClient } from "@/lib/query-client";
 import { AuthProvider, useAuth } from "@/providers/auth-provider";
 
@@ -32,7 +34,14 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <QueryClientProvider client={queryClient}>
+      <PersistQueryClientProvider
+        client={queryClient}
+        persistOptions={persistOptions}
+        // Send the changes that were still waiting when the app last closed.
+        onSuccess={() => {
+          void queryClient.resumePausedMutations();
+        }}
+      >
         <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
           <HeroUINativeProvider>
             <AuthProvider>
@@ -41,7 +50,7 @@ export default function RootLayout() {
             <StatusBar style="auto" />
           </HeroUINativeProvider>
         </ThemeProvider>
-      </QueryClientProvider>
+      </PersistQueryClientProvider>
     </GestureHandlerRootView>
   );
 }

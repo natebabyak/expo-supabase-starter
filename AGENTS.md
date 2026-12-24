@@ -23,6 +23,15 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 Run EAS CLI as `bunx eas-cli <command>` in Bun projects or `npx eas-cli@latest <command>` otherwise. Use that form wherever the docs show `eas <command>`.
 Docs: https://docs.expo.dev/eas/index.md
 
+## Database
+
+Define tables, functions, triggers, grants, and RLS policies in `supabase/schemas/` (Supabase declarative schemas). This is the source of truth: edit it, don't hand-write schema migrations.
+
+- Generate a migration with `bunx supabase db schema declarative sync -f <name> --no-apply`, review it, then run `bunx supabase migration up` and regenerate `src/lib/database.types.ts` (see the README).
+- Don't use `supabase db diff` (it ignores the schema files) or `db schema declarative generate` (it overwrites them).
+- Data changes (DML) aren't captured. Put those in a migration from `bunx supabase migration new <name>`.
+- Every new table in `public` needs RLS enabled, `revoke all ... from anon, authenticated`, and only the grants the app uses.
+
 ## Rules
 
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.

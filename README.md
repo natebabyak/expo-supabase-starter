@@ -7,6 +7,8 @@ Comprehensive starter template for building native apps with Expo and Supabase.
 - Shared grocery lists with invite codes and live updates
 - Expo Router + HeroUI Native, with light and dark mode
 - Supabase client + React Query
+- Declarative database schemas in `supabase/schemas`
+- Offline support: the React Query cache is persisted to SQLite
 - Forms with Formisch, validated by Valibot schemas in `src/lib/schemas.ts`
 - Sign in with Apple, Google, and email + password
 - Supabase Auth emails sent through Resend
@@ -33,19 +35,43 @@ cp .env.example .env.local
 
 Anyone signed in can create a list and share its invite code. Items are grouped by category. Members can add, check off, and remove items, and see each other's changes live. Row Level Security limits each list to its members.
 
-The schema is in `supabase/migrations`. To apply it to your hosted project:
+## Database schema
+
+Define tables with [declarative schemas](https://supabase.com/docs/guides/local-development/declarative-database-schemas): the files in `supabase/schemas` describe how the database should look, and the CLI writes the migrations in `supabase/migrations` for you. This needs Docker and Supabase CLI 2.115.0 or later.
+
+1. Edit or add a `.sql` file in `supabase/schemas`. To change a table, edit its `create table` statement, adding new columns at the end. The CLI orders statements by dependency, so file names don't matter.
+2. Generate a migration, then review it:
+
+   ```bash
+   bunx supabase db schema declarative sync -f <name> --no-apply
+   ```
+
+3. Apply it locally and regenerate the types:
+
+   ```bash
+   bunx supabase start
+   bunx supabase migration up
+   bunx supabase gen types typescript --local --schema public > src/lib/database.types.ts
+   bunx oxfmt src/lib/database.types.ts
+   ```
+
+Commit the schema files, the migration, and the types together.
+
+- Data changes (`insert`, `update`, `delete`) can't go in schema files. Write those in a migration created with `bunx supabase migration new <name>`.
+- Don't use `supabase db diff`, which ignores these files, or `supabase db schema declarative generate`, which overwrites them.
+
+To apply the migrations to your hosted project:
 
 ```bash
 bunx supabase link --project-ref <project-ref>
 bunx supabase db push
 ```
 
-For local development, run `bunx supabase start`. After changing the schema, regenerate the types:
+## Offline
 
-```bash
-bunx supabase gen types typescript --local --schema public > src/lib/database.types.ts
-bunx oxfmt src/lib/database.types.ts
-```
+Lists and items you have loaded are saved to SQLite (`expo-sqlite/kv-store`), so they open without a connection. Items you add, check off, or remove offline are sent in order once you're back online, even if the app was closed in between. Creating, joining, and leaving lists need a connection.
+
+Saved data is kept for 7 days and deleted when you log out, along with any unsent changes. It isn't encrypted. The setup is in `src/lib/persistence.ts`.
 
 ## Authentication
 

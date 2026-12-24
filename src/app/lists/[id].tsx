@@ -33,8 +33,8 @@ export default function ListScreen() {
       ) : (
         <ItemRow
           item={row.item}
-          onToggle={() => toggleItem(row.item)}
-          onDelete={() => deleteItems([row.item.id])}
+          onToggle={() => toggleItem({ item: row.item })}
+          onDelete={() => deleteItems({ ids: [row.item.id] })}
         />
       ),
     [toggleItem, deleteItems],
@@ -105,7 +105,7 @@ export default function ListScreen() {
                 <Button
                   testID="clear-checked"
                   variant="ghost"
-                  onPress={() => deleteItems(checkedIds)}
+                  onPress={() => deleteItems({ ids: checkedIds })}
                 >
                   Clear checked items
                 </Button>
