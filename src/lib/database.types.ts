@@ -3,94 +3,88 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
-      items: {
+      app_versions: {
         Row: {
-          category: string;
-          created_at: string;
-          created_by: string | null;
-          id: string;
-          is_checked: boolean;
-          list_id: string;
-          name: string;
+          min_version: string;
+          platform: string;
         };
         ComputedFields: never;
         Insert: {
-          category?: string;
-          created_at?: string;
-          created_by?: string | null;
-          id?: string;
-          is_checked?: boolean;
-          list_id: string;
-          name: string;
+          min_version: string;
+          platform: string;
         };
         Update: {
-          category?: string;
-          created_at?: string;
-          created_by?: string | null;
-          id?: string;
-          is_checked?: boolean;
-          list_id?: string;
-          name?: string;
+          min_version?: string;
+          platform?: string;
         };
-        Relationships: [
-          {
-            foreignKeyName: "items_list_id_fkey";
-            columns: ["list_id"];
-            isOneToOne: false;
-            referencedRelation: "lists";
-            referencedColumns: ["id"];
-          },
-        ];
+        Relationships: [];
       };
-      list_members: {
+      notes: {
         Row: {
-          joined_at: string;
-          list_id: string;
+          body: string;
+          created_at: string;
+          id: string;
+          title: string;
+          updated_at: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
-          joined_at?: string;
-          list_id: string;
-          user_id: string;
-        };
-        Update: {
-          joined_at?: string;
-          list_id?: string;
+          body?: string;
+          created_at?: string;
+          id?: string;
+          title: string;
+          updated_at?: string;
           user_id?: string;
         };
-        Relationships: [
-          {
-            foreignKeyName: "list_members_list_id_fkey";
-            columns: ["list_id"];
-            isOneToOne: false;
-            referencedRelation: "lists";
-            referencedColumns: ["id"];
-          },
-        ];
+        Update: {
+          body?: string;
+          created_at?: string;
+          id?: string;
+          title?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
       };
-      lists: {
+      profiles: {
         Row: {
-          created_at: string;
-          created_by: string | null;
+          avatar_path: string | null;
+          display_name: string | null;
           id: string;
-          invite_code: string;
-          name: string;
+          updated_at: string;
         };
         ComputedFields: never;
         Insert: {
-          created_at?: string;
-          created_by?: string | null;
+          avatar_path?: string | null;
+          display_name?: string | null;
           id?: string;
-          invite_code?: string;
-          name: string;
+          updated_at?: string;
         };
         Update: {
-          created_at?: string;
-          created_by?: string | null;
+          avatar_path?: string | null;
+          display_name?: string | null;
           id?: string;
-          invite_code?: string;
-          name?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      push_tokens: {
+        Row: {
+          token: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          token: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          token?: string;
+          updated_at?: string;
+          user_id?: string;
         };
         Relationships: [];
       };
@@ -99,7 +93,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      join_list: { Args: { code: string }; Returns: string };
+      register_push_token: { Args: { push_token: string }; Returns: undefined };
     };
     Enums: {
       [_ in never]: never;

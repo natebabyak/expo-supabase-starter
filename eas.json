@@ -1,0 +1,36 @@
+{
+  "cli": {
+    "appVersionSource": "remote",
+    "version": ">= 28.3.0"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "environment": "development",
+      "channel": "development",
+      "env": { "APP_VARIANT": "development" }
+    },
+    "development-simulator": {
+      "extends": "development",
+      "ios": { "simulator": true }
+    },
+    "preview": {
+      "distribution": "internal",
+      "environment": "preview",
+      "channel": "preview",
+      "env": { "APP_VARIANT": "preview" }
+    },
+    "production": {
+      "autoIncrement": true,
+      "environment": "production",
+      "channel": "production",
+      "uploadSourceMaps": true,
+      "ios": { "uploadDebugSymbols": true },
+      "android": { "uploadDebugSymbols": true }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

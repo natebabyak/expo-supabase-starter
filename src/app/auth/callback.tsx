@@ -1,16 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, Redirect, useLocalSearchParams } from "expo-router";
-import { Button, Spinner, Typography } from "heroui-native";
+import { Button, Typography } from "heroui-native";
 
-import { AuthScreen } from "@/components/auth-screen";
+import { FormScreen } from "@/components/form-screen";
+import { Loading } from "@/components/states";
 import { exchangeCode } from "@/lib/auth";
+import { t } from "@/lib/i18n";
 import { useAuth } from "@/providers/auth-provider";
 
-/** Target of the deep links in auth emails and OAuth redirects. */
+/** Target of the browser sign-in redirect (Sign in with Apple on Android). */
 export default function AuthCallbackScreen() {
-  const params = useLocalSearchParams<{ code?: string; error_description?: string }>();
-  const { session, isPasswordRecovery } = useAuth();
-  const code = params.code;
+  const { code, error_description } = useLocalSearchParams<{
+    code?: string;
+    error_description?: string;
+  }>();
+  const { session } = useAuth();
+  const home = session ? "/" : "/login";
   const exchange = useQuery({
     queryKey: ["auth-code", code],
     queryFn: async () => {
@@ -22,30 +27,22 @@ export default function AuthCallbackScreen() {
     retry: false,
     staleTime: Infinity,
   });
+  const error = error_description ?? exchange.error?.message;
 
-  const error = params.error_description ?? exchange.error?.message;
-
-  if (!error && (exchange.isSuccess || !code)) {
-    if (isPasswordRecovery) return <Redirect href="/reset-password" />;
-    return <Redirect href={session ? "/" : "/login"} />;
-  }
+  if (!error && (exchange.isSuccess || !code)) return <Redirect href={home} />;
 
   return (
-    <AuthScreen>
+    <FormScreen centered>
       {error ? (
         <>
           <Typography className="text-danger">{error}</Typography>
-          <Typography>
-            Email links only work on the device that requested them. You can use the code from the
-            email instead.
-          </Typography>
-          <Link href={session ? "/" : "/login"} replace asChild>
-            <Button>Continue</Button>
+          <Link href={home} replace asChild>
+            <Button>{t.notFound.home}</Button>
           </Link>
         </>
       ) : (
-        <Spinner className="self-center" />
+        <Loading />
       )}
-    </AuthScreen>
+    </FormScreen>
   );
 }

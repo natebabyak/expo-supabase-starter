@@ -5,6 +5,7 @@ import { Platform, useColorScheme, View } from "react-native";
 import { GoogleSignInButton } from "react-native-nitro-google-signin";
 
 import { signInWithApple, signInWithGoogle } from "@/lib/auth";
+import { t } from "@/lib/i18n";
 
 export function SocialSignIn({ disabled }: { disabled: boolean }) {
   const isDark = useColorScheme() === "dark";
@@ -36,7 +37,7 @@ export function SocialSignIn({ disabled }: { disabled: boolean }) {
           isDisabled={isDisabled}
           onPress={() => social.mutate(signInWithApple)}
         >
-          Continue with Apple
+          {t.auth.continueWithApple}
         </Button>
       )}
       <GoogleSignInButton
@@ -49,7 +50,7 @@ export function SocialSignIn({ disabled }: { disabled: boolean }) {
         onPress={() => social.mutate(signInWithGoogle)}
       />
       <FieldError isInvalid={!!social.error}>{social.error?.message}</FieldError>
-      <Typography className="text-muted text-center">or</Typography>
+      <Typography className="text-muted text-center">{t.auth.or}</Typography>
     </View>
   );
 }

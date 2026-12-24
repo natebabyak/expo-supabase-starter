@@ -1,46 +1,40 @@
+# Settings for the local Supabase stack. Hosted projects are configured in the
+# dashboard.
 project_id = "expo-supabase-starter"
 
-# Supabase Auth calls this function without a user JWT. The function verifies
-# the webhook signature itself.
-[functions.send-email]
-verify_jwt = false
-
-# Off by default so local development keeps using the local mail catcher. To send
-# real emails locally, set this to true and put SEND_EMAIL_HOOK_SECRET in both the
-# root .env (read by this file) and supabase/functions/.env (read by the function).
-[auth.hook.send_email]
-enabled = false
-uri = "http://host.docker.internal:54321/functions/v1/send-email"
-secrets = "env(SEND_EMAIL_HOOK_SECRET)"
-
-# The settings below apply to the local stack. Set the same values in the
-# dashboard for a hosted project.
 [auth]
-# Deep links the app can be sent back to after OAuth or an email link.
-additional_redirect_urls = ["expo-supabase-starter://**"]
+# One entry per app variant (see app.config.js).
+additional_redirect_urls = [
+  "expo-supabase-starter://**",
+  "expo-supabase-starter-dev://**",
+  "expo-supabase-starter-preview://**",
+]
 
 [auth.email]
 enable_confirmations = true
 otp_length = 6
+otp_expiry = 3600
 
-# The default templates have only a link. These add the code the app asks for.
+# A new user gets the first email, a returning one the second. Both hold the
+# 6-digit code the app asks for.
 [auth.email.template.confirmation]
-subject = "Confirm your email address"
-content_path = "./supabase/templates/confirmation.html"
+subject = "Your sign-in code"
+content_path = "./supabase/templates/code.html"
 
-[auth.email.template.recovery]
-subject = "Reset your password"
-content_path = "./supabase/templates/recovery.html"
+[auth.email.template.magic_link]
+subject = "Your sign-in code"
+content_path = "./supabase/templates/code.html"
 
-# Client IDs and secrets come from the root .env file.
 [auth.external.apple]
 enabled = true
-# Comma separated: the Services ID first (used for Android), then the iOS bundle ID.
 client_id = "env(SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID)"
 secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
 
 [auth.external.google]
 enabled = true
-# Comma separated: the web client ID first, then the iOS client ID.
 client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
 secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET)"
+
+# Called with a secret key, which isn't a JWT. The function checks it itself.
+[functions.send-push]
+verify_jwt = false

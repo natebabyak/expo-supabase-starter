@@ -23,12 +23,14 @@ onlineManager.setEventListener((setOnline) => {
   return () => subscription.remove();
 });
 
-/** How long cached data and unsent changes are kept on the device. */
+/** How long cached data is kept on the device. */
 export const CACHE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 
 export const queryClient = new QueryClient({
   defaultOptions: {
     // Data dropped from memory is dropped from disk too, so keep it as long.
     queries: { gcTime: CACHE_MAX_AGE },
+    // Fail right away when offline, instead of waiting without saying so.
+    mutations: { networkMode: "always" },
   },
 });

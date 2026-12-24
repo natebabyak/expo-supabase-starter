@@ -1,21 +1,15 @@
 import * as v from "valibot";
 
-import { JoinListSchema, SignUpSchema, VerifyCodeSchema } from "@/lib/schemas";
+import { CodeSchema, EmailSchema, NoteSchema } from "@/lib/schemas";
 
-test("sign-up trims the email and rejects a short password", () => {
-  expect(v.parse(SignUpSchema, { email: " a@example.com ", password: "123456" }).email).toBe(
-    "a@example.com",
-  );
-  expect(v.safeParse(SignUpSchema, { email: "a@example.com", password: "12345" }).success).toBe(
-    false,
-  );
+test("trims emails", () => {
+  expect(v.parse(EmailSchema, { email: " a@example.com " })).toEqual({ email: "a@example.com" });
 });
 
-test("invite codes are upper-cased", () => {
-  expect(v.parse(JoinListSchema, { code: " abcdef0123 " }).code).toBe("ABCDEF0123");
+test.each(["12345", "1234567", "abcdef"])("rejects the code %s", (code) => {
+  expect(v.safeParse(CodeSchema, { code }).success).toBe(false);
 });
 
-test("verification codes are 6 digits", () => {
-  expect(v.safeParse(VerifyCodeSchema, { code: "123456" }).success).toBe(true);
-  expect(v.safeParse(VerifyCodeSchema, { code: "12345a" }).success).toBe(false);
+test("needs a title that isn't blank", () => {
+  expect(v.safeParse(NoteSchema, { title: "  ", body: "" }).success).toBe(false);
 });

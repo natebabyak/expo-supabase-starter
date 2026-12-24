@@ -1,4 +1,5 @@
 import * as AppleAuthentication from "expo-apple-authentication";
+import * as Application from "expo-application";
 import * as Crypto from "expo-crypto";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
@@ -6,10 +7,28 @@ import { Platform } from "react-native";
 import { GoogleOneTapSignIn, isSuccessResponse } from "react-native-nitro-google-signin";
 
 import { env } from "./env";
+import { t } from "./i18n";
+import { reportError } from "./monitoring";
+import { removePushToken } from "./push";
 import { supabase } from "./supabase";
 
-/** Where Supabase sends the user back to. Must be in the Auth redirect allow list. */
-export const getRedirectUrl = () => Linking.createURL("auth/callback");
+/** True for the account that app store reviewers use. See the release checklist. */
+export const isReviewAccount = (email: string) =>
+  !!env.reviewEmail && email.toLowerCase() === env.reviewEmail.toLowerCase();
+
+/** Emails a 6-digit code, creating the account if there isn't one. */
+export async function sendCode(email: string) {
+  if (isReviewAccount(email)) return;
+  const { error } = await supabase.auth.signInWithOtp({ email });
+  if (error) throw error;
+}
+
+export async function verifyCode(email: string, code: string) {
+  const { error } = isReviewAccount(email)
+    ? await supabase.auth.signInWithPassword({ email, password: code })
+    : await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+  if (error) throw error;
+}
 
 /**
  * The provider gets the hashed nonce and puts it in the ID token. Supabase gets
@@ -39,29 +58,30 @@ export function exchangeCode(code: string) {
   return exchange;
 }
 
-/** Native sheet on iOS, browser OAuth elsewhere. Resolves quietly if cancelled. */
-export async function signInWithApple() {
-  if (Platform.OS !== "ios") {
-    return signInWithOAuth("apple");
-  }
-
-  const nonce = await createNonce();
-  let credential: AppleAuthentication.AppleAuthenticationCredential;
+/** The Apple sheet. Resolves to null if the user closes it. */
+async function showAppleSheet(options: AppleAuthentication.AppleAuthenticationSignInOptions) {
   try {
-    credential = await AppleAuthentication.signInAsync({
-      requestedScopes: [
-        AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
-        AppleAuthentication.AppleAuthenticationScope.EMAIL,
-      ],
-      nonce: nonce.hashed,
-    });
+    return await AppleAuthentication.signInAsync(options);
   } catch (error) {
-    if ((error as { code?: string }).code === "ERR_REQUEST_CANCELED") return;
+    if ((error as { code?: string }).code === "ERR_REQUEST_CANCELED") return null;
     throw error;
   }
-  if (!credential.identityToken) {
-    throw new Error("Apple did not return an identity token.");
-  }
+}
+
+/** Native sheet on iOS, browser OAuth elsewhere. Resolves quietly if cancelled. */
+export async function signInWithApple() {
+  if (Platform.OS !== "ios") return signInWithOAuth("apple");
+
+  const nonce = await createNonce();
+  const credential = await showAppleSheet({
+    requestedScopes: [
+      AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+      AppleAuthentication.AppleAuthenticationScope.EMAIL,
+    ],
+    nonce: nonce.hashed,
+  });
+  if (!credential) return;
+  if (!credential.identityToken) throw new Error(t.auth.signInFailed);
 
   const { error } = await supabase.auth.signInWithIdToken({
     provider: "apple",
@@ -71,14 +91,14 @@ export async function signInWithApple() {
   if (error) throw error;
 
   // Apple shares the name only on the first authorization, and never in the token.
-  const { givenName, middleName, familyName } = credential.fullName ?? {};
-  const fullName = [givenName, middleName, familyName].filter(Boolean).join(" ");
+  const { givenName, familyName } = credential.fullName ?? {};
+  const fullName = [givenName, familyName].filter(Boolean).join(" ");
   if (fullName) {
     const { error: updateError } = await supabase.auth.updateUser({
-      data: { full_name: fullName, given_name: givenName, family_name: familyName },
+      data: { full_name: fullName },
     });
     // The user is already signed in, so a missing name shouldn't look like a failure.
-    if (updateError) console.warn("Could not save the Apple name:", updateError.message);
+    if (updateError) reportError(updateError);
   }
 }
 
@@ -86,7 +106,7 @@ export async function signInWithApple() {
 export async function signInWithGoogle() {
   const { googleWebClientId: webClientId, googleIosClientId: iosClientId } = env;
   if (!webClientId || (Platform.OS === "ios" && !iosClientId)) {
-    throw new Error("Google sign-in is not configured. Set the client IDs in .env.");
+    throw new Error(t.auth.googleNotConfigured);
   }
 
   const nonce = await createNonce();
@@ -97,9 +117,7 @@ export async function signInWithGoogle() {
   // can return a cached one that carries an old nonce.
   const response = await GoogleOneTapSignIn.presentExplicitSignIn();
   if (!isSuccessResponse(response)) return;
-  if (!response.data.idToken) {
-    throw new Error("Google did not return an ID token.");
-  }
+  if (!response.data.idToken) throw new Error(t.auth.signInFailed);
 
   const { error } = await supabase.auth.signInWithIdToken({
     provider: "google",
@@ -110,7 +128,7 @@ export async function signInWithGoogle() {
 }
 
 async function signInWithOAuth(provider: "apple") {
-  const redirectTo = getRedirectUrl();
+  const redirectTo = Linking.createURL("auth/callback");
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
     options: { redirectTo, skipBrowserRedirect: true },
@@ -124,13 +142,14 @@ async function signInWithOAuth(provider: "apple") {
   if (queryParams?.error) {
     throw new Error(String(queryParams.error_description ?? queryParams.error));
   }
-  if (typeof queryParams?.code !== "string") {
-    throw new Error("The sign-in redirect did not include a code.");
-  }
+  if (typeof queryParams?.code !== "string") throw new Error(t.auth.signInFailed);
   await exchangeCode(queryParams.code);
 }
 
 export async function signOut() {
+  // Fails offline. The token then moves to whoever signs in here next.
+  await removePushToken().catch(reportError);
+
   // "local" signs out this device only, not every session the user has.
   const { error } = await supabase.auth.signOut({ scope: "local" });
   if (error) throw error;
@@ -144,14 +163,28 @@ export async function signOut() {
       });
       await GoogleOneTapSignIn.signOut();
     } catch (error) {
-      console.warn("Could not sign out of Google:", error);
+      reportError(error);
     }
   }
 }
 
 /** Deletes the account for good, then signs out. */
 export async function deleteAccount() {
-  const { error } = await supabase.functions.invoke("delete-account", { method: "POST" });
+  const { data } = await supabase.auth.getSession();
+  const providers: string[] = data.session?.user.app_metadata.providers ?? [];
+
+  // Revoking Apple's access takes a fresh code, so the sheet appears once more.
+  let body = {};
+  if (Platform.OS === "ios" && providers.includes("apple")) {
+    const credential = await showAppleSheet({});
+    if (!credential) return;
+    body = {
+      appleCode: credential.authorizationCode,
+      appleClientId: Application.applicationId,
+    };
+  }
+
+  const { error } = await supabase.functions.invoke("delete-account", { body });
   if (error) throw error;
   await signOut();
 }

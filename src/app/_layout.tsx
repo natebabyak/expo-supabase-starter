@@ -1,6 +1,7 @@
 import "../../global.css";
 import { focusManager } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { ObserveRoot } from "expo-observe";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -9,9 +10,18 @@ import { useEffect } from "react";
 import { AppState, type AppStateStatus, useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
+import { UpdateRequired } from "@/components/update-required";
+import { t } from "@/lib/i18n";
+import { setUpMonitoring } from "@/lib/monitoring";
 import { persistOptions } from "@/lib/persistence";
+import { restoreTheme, useHasOnboarded } from "@/lib/preferences";
 import { queryClient } from "@/lib/query-client";
+import { useIsUpdateRequired } from "@/lib/use-is-update-required";
+import { usePushNotifications } from "@/lib/use-push-notifications";
 import { AuthProvider, useAuth } from "@/providers/auth-provider";
+
+setUpMonitoring();
+restoreTheme();
 
 // Stay on the splash screen until the stored session is read, to avoid a
 // flash of the login screen.
@@ -25,7 +35,7 @@ function onAppStateChange(status: AppStateStatus) {
 // Shown if a screen throws while rendering.
 export { ErrorScreen as ErrorBoundary } from "@/components/error-screen";
 
-export default function RootLayout() {
+function RootLayout() {
   const colorScheme = useColorScheme();
 
   useEffect(() => {
@@ -35,14 +45,7 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <PersistQueryClientProvider
-        client={queryClient}
-        persistOptions={persistOptions}
-        // Send the changes that were still waiting when the app last closed.
-        onSuccess={() => {
-          void queryClient.resumePausedMutations();
-        }}
-      >
+      <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
         <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
           <HeroUINativeProvider>
             <AuthProvider>
@@ -56,46 +59,36 @@ export default function RootLayout() {
   );
 }
 
-const sheetOptions = {
-  presentation: "formSheet",
-  headerShown: false,
-  sheetAllowedDetents: "fitToContents",
-  sheetGrabberVisible: true,
-} as const;
+export default ObserveRoot.wrap(RootLayout);
 
 function RootNavigator() {
-  const { session, isLoading, isPasswordRecovery } = useAuth();
+  const { session, isLoading } = useAuth();
+  const hasOnboarded = useHasOnboarded();
+  const isUpdateRequired = useIsUpdateRequired();
+  usePushNotifications(!!session && !isUpdateRequired);
 
   useEffect(() => {
     if (!isLoading) SplashScreen.hide();
   }, [isLoading]);
 
   if (isLoading) return null;
+  if (isUpdateRequired) return <UpdateRequired />;
 
   return (
-    <Stack>
-      <Stack.Protected guard={!!session && !isPasswordRecovery}>
-        <Stack.Screen name="index" options={{ title: "Grocery lists" }} />
-        <Stack.Screen
-          name="lists/[id]"
-          // Only the chevron, with no title beside it.
-          options={{ title: "List", headerBackButtonDisplayMode: "minimal" }}
-        />
-        <Stack.Screen name="new-list" options={sheetOptions} />
-        <Stack.Screen name="join-list" options={sheetOptions} />
-        <Stack.Screen name="add-item" options={sheetOptions} />
-        <Stack.Screen name="settings" options={{ title: "Settings" }} />
+    <Stack screenOptions={{ headerBackButtonDisplayMode: "minimal" }}>
+      <Stack.Protected guard={!!session}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="notes/[id]" />
+        <Stack.Screen name="edit-profile" options={{ title: t.profile.edit }} />
       </Stack.Protected>
 
-      <Stack.Protected guard={!!session && isPasswordRecovery}>
-        <Stack.Screen name="reset-password" options={{ title: "Reset password" }} />
+      <Stack.Protected guard={!session && !hasOnboarded}>
+        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
       </Stack.Protected>
 
-      <Stack.Protected guard={!session}>
-        <Stack.Screen name="login" options={{ title: "Log in" }} />
-        <Stack.Screen name="sign-up" options={{ title: "Sign up" }} />
-        <Stack.Screen name="forgot-password" options={{ title: "Forgot password" }} />
-        <Stack.Screen name="verify-code" options={{ title: "Check your email" }} />
+      <Stack.Protected guard={!session && hasOnboarded}>
+        <Stack.Screen name="login" options={{ headerShown: false }} />
+        <Stack.Screen name="verify-code" options={{ title: "" }} />
       </Stack.Protected>
 
       {/* Always reachable. Keep last so it's never the fallback screen. */}

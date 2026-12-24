@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": ["**/skills/**", "src/uniwind-types.d.ts"],
+  "ignorePatterns": ["**/skills/**", "src/uniwind-types.d.ts", "AGENTS.md"],
   "sortImports": true,
   "sortPackageJson": {
     "sortScripts": true

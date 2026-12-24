@@ -32,6 +32,12 @@ Define tables, functions, triggers, grants, and RLS policies in `supabase/schema
 - Data changes (DML) aren't captured. Put those in a migration from `bunx supabase migration new <name>`.
 - Every new table in `public` needs RLS enabled, `revoke all ... from anon, authenticated`, and only the grants the app uses.
 
+## Project conventions
+
+- Every string the app shows goes in `src/lib/locales`, in every language there.
+- Crash reports and analytics go through `src/lib/monitoring.ts`.
+- Storage buckets are created in a hand-written migration; their policies go in `supabase/schemas/`.
+
 ## Rules
 
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
@@ -77,9 +83,9 @@ For work on Expo apps or Expo Services, start with the `expo-overview` skill. If
 
 Before using or modifying a package listed below, read its relevant skill for package-specific guidance.
 
-| Package | Skill | Read |
-| --- | --- | --- |
-| expo-sqlite | expo-sqlite | [node_modules/expo-sqlite/skills/expo-sqlite/SKILL.md](node_modules/expo-sqlite/skills/expo-sqlite/SKILL.md) |
+| Package                          | Skill                            | Read                                                                                                                                                                                             |
+| -------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| expo-sqlite                      | expo-sqlite                      | [node_modules/expo-sqlite/skills/expo-sqlite/SKILL.md](node_modules/expo-sqlite/skills/expo-sqlite/SKILL.md)                                                                                     |
 | react-native-nitro-google-signin | react-native-nitro-google-signin | [node_modules/react-native-nitro-google-signin/skills/react-native-nitro-google-signin/SKILL.md](node_modules/react-native-nitro-google-signin/skills/react-native-nitro-google-signin/SKILL.md) |
 
 Run `npx @expo/agent-cli skills:sync` after changing dependencies to refresh this index. Run `npx @expo/agent-cli skills:list` to see available package skills.

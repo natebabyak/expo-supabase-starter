@@ -10,6 +10,7 @@
     "ios": "expo run:ios",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
+    "setup": "node scripts/setup.mjs",
     "start": "expo start",
     "test": "jest",
     "typecheck": "tsc --noEmit"
@@ -18,22 +19,31 @@
     "@expo/material-symbols": "^0.1.1",
     "@expo/ui": "~58.2.1",
     "@formisch/react-native": "^1.2.0",
-    "@shopify/flash-list": "~2.3.2",
     "@supabase/supabase-js": "^2.121.0",
     "@tanstack/query-async-storage-persister": "^5.108.9",
     "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-query-persist-client": "^5.108.9",
     "expo": "~58.1.5",
     "expo-apple-authentication": "~58.0.3",
+    "expo-application": "~58.1.2",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
+    "expo-dev-client": "~58.0.23",
+    "expo-device": "~58.0.5",
+    "expo-file-system": "~58.0.18",
+    "expo-image-picker": "~58.0.10",
     "expo-linking": "~58.0.18",
+    "expo-localization": "~58.0.5",
     "expo-network": "~58.0.6",
+    "expo-notifications": "~58.1.12",
+    "expo-observe": "~58.1.2",
     "expo-router": "~58.1.2",
     "expo-splash-screen": "~58.0.16",
     "expo-sqlite": "~58.0.20",
     "expo-status-bar": "~58.0.6",
+    "expo-store-review": "~58.0.3",
     "expo-system-ui": "~58.0.7",
+    "expo-updates": "~58.0.25",
     "expo-web-browser": "~58.1.0",
     "heroui-native": "^1.1.2",
     "react": "19.3.0",
@@ -72,5 +82,8 @@
     "transformIgnorePatterns": [
       "node_modules/(?!(.bun|(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|react-navigation|@react-navigation/.*|react-native-svg|standard-navigation))"
     ]
+  },
+  "patchedDependencies": {
+    "expo-dev-launcher@58.1.1": "patches/expo-dev-launcher@58.1.1.patch"
   }
 }
