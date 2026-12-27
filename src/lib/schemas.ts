@@ -18,15 +18,6 @@ export const PasswordSchema = v.object({
 });
 
 // The limits match the checks in the database.
-export const NoteSchema = v.object({
-  title: v.pipe(
-    trimmed(),
-    v.nonEmpty(t.validation.title),
-    v.maxLength(100, t.validation.titleLength),
-  ),
-  body: v.pipe(v.string(), v.maxLength(10_000, t.validation.bodyLength)),
-});
-
 export const ProfileSchema = v.object({
   name: v.pipe(trimmed(), v.nonEmpty(t.validation.name), v.maxLength(50, t.validation.nameLength)),
 });

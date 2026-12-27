@@ -13,23 +13,6 @@ CREATE TABLE "public"."app_versions" (
 ALTER TABLE "public"."app_versions"
   ENABLE ROW LEVEL SECURITY;
 
-CREATE TABLE "public"."notes" (
-  "id"         uuid                     NOT NULL DEFAULT gen_random_uuid(),
-  "title"      text                     NOT NULL,
-  "body"       text                     NOT NULL DEFAULT ''::text,
-  "created_at" timestamp with time zone NOT NULL DEFAULT now(),
-  "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "notes_body_check" CHECK ((char_length(body) <= 10000)),
-  CONSTRAINT "notes_pkey" PRIMARY KEY (id),
-  CONSTRAINT "notes_title_check" CHECK (((char_length(btrim(title)) >= 1) AND (char_length(btrim(title)) <= 100))),
-  "user_id"    uuid                     NOT NULL DEFAULT auth.uid()
-);
-
-ALTER TABLE "public"."notes"
-  ENABLE ROW LEVEL SECURITY;
-
-REVOKE ALL ON TABLE "public"."notes" FROM "anon";
-
 CREATE TABLE "public"."profiles" (
   "display_name" text,
   "avatar_path"  text,
@@ -106,11 +89,6 @@ ALTER TABLE "public"."push_tokens"
 CREATE INDEX push_tokens_user_id_idx ON public.push_tokens USING btree (user_id);
 
 CREATE TRIGGER set_updated_at
-  BEFORE UPDATE ON public.notes
-  FOR EACH ROW
-  EXECUTE FUNCTION private.set_updated_at();
-
-CREATE TRIGGER set_updated_at
   BEFORE UPDATE ON public.profiles
   FOR EACH ROW
   EXECUTE FUNCTION private.set_updated_at();
@@ -175,28 +153,6 @@ GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON
 
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE "public"."app_versions" TO "service_role";
 
-REVOKE ALL ON TABLE "public"."notes" FROM "authenticated";
-
-REVOKE ALL ("body") ON TABLE "public"."notes" FROM "authenticated";
-
-GRANT INSERT ("body"), UPDATE ("body") ON TABLE "public"."notes" TO "authenticated";
-
-REVOKE ALL ("id") ON TABLE "public"."notes" FROM "authenticated";
-
-GRANT INSERT ("id") ON TABLE "public"."notes" TO "authenticated";
-
-REVOKE ALL ("title") ON TABLE "public"."notes" FROM "authenticated";
-
-GRANT INSERT ("title"), UPDATE ("title") ON TABLE "public"."notes" TO "authenticated";
-
-GRANT DELETE, SELECT ON TABLE "public"."notes" TO "authenticated";
-
-REVOKE ALL ON TABLE "public"."notes" FROM "postgres";
-
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE "public"."notes" TO "postgres";
-
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE "public"."notes" TO "service_role";
-
 REVOKE ALL ON TABLE "public"."profiles" FROM "authenticated";
 
 REVOKE ALL ("avatar_path") ON TABLE "public"."profiles" FROM "authenticated";
@@ -224,32 +180,6 @@ REVOKE ALL ON TABLE "public"."push_tokens" FROM "postgres";
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE "public"."push_tokens" TO "postgres";
 
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE "public"."push_tokens" TO "service_role";
-
-ALTER TABLE "public"."notes"
-  ADD CONSTRAINT "notes_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
-
-CREATE INDEX notes_user_id_updated_at_idx ON public.notes USING btree (user_id, updated_at DESC);
-
-CREATE POLICY "Users can create notes" ON "public"."notes"
-  FOR INSERT
-  TO "authenticated"
-  WITH CHECK ((user_id = ( SELECT auth.uid() AS uid)));
-
-CREATE POLICY "Users can delete their notes" ON "public"."notes"
-  FOR DELETE
-  TO "authenticated"
-  USING ((user_id = ( SELECT auth.uid() AS uid)));
-
-CREATE POLICY "Users can read their notes" ON "public"."notes"
-  FOR SELECT
-  TO "authenticated"
-  USING ((user_id = ( SELECT auth.uid() AS uid)));
-
-CREATE POLICY "Users can update their notes" ON "public"."notes"
-  FOR UPDATE
-  TO "authenticated"
-  USING ((user_id = ( SELECT auth.uid() AS uid)))
-  WITH CHECK ((user_id = ( SELECT auth.uid() AS uid)));
 
 ALTER TABLE "public"."profiles"
   ADD CONSTRAINT "profiles_id_fkey" FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE;

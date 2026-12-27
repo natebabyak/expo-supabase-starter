@@ -16,10 +16,16 @@ import { supabase } from "./supabase";
 export const isReviewAccount = (email: string) =>
   !!env.reviewEmail && email.toLowerCase() === env.reviewEmail.toLowerCase();
 
-/** Emails a 6-digit code, creating the account if there isn't one. */
+/**
+ * Emails a 6-digit code, creating the account if there isn't one. Supabase's
+ * default email has a link instead, which opens the auth/callback screen.
+ */
 export async function sendCode(email: string) {
   if (isReviewAccount(email)) return;
-  const { error } = await supabase.auth.signInWithOtp({ email });
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: Linking.createURL("auth/callback") },
+  });
   if (error) throw error;
 }
 

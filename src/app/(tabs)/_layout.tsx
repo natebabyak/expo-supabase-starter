@@ -6,8 +6,8 @@ export default function TabsLayout() {
   return (
     <NativeTabs>
       <NativeTabs.Trigger name="(home)">
-        <NativeTabs.Trigger.Icon sf="note.text" md="description" />
-        <NativeTabs.Trigger.Label>{t.notes.tab}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="house" md="home" />
+        <NativeTabs.Trigger.Label>{t.home.tab}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="settings">
         <NativeTabs.Trigger.Icon sf="gear" md="settings" />

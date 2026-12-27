@@ -8,7 +8,7 @@ import { exchangeCode } from "@/lib/auth";
 import { t } from "@/lib/i18n";
 import { useAuth } from "@/providers/auth-provider";
 
-/** Target of the browser sign-in redirect (Sign in with Apple on Android). */
+/** Target of the link in a sign-in email, and of Sign in with Apple on Android. */
 export default function AuthCallbackScreen() {
   const { code, error_description } = useLocalSearchParams<{
     code?: string;

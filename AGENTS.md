@@ -23,6 +23,11 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 Run EAS CLI as `bunx eas-cli <command>` in Bun projects or `npx eas-cli@latest <command>` otherwise. Use that form wherever the docs show `eas <command>`.
 Docs: https://docs.expo.dev/eas/index.md
 
+## Start here
+
+- The app targets iOS and Android, not web. To build a feature, follow "Adding a feature" in [README.md](README.md). All docs are in that file: don't create others.
+- Read the installed docs before you use HeroUI Native (`node_modules/heroui-native/src/components/<name>/<name>.md`) or Formisch (`node_modules/@formisch/react-native/README.md`).
+
 ## Database
 
 Define tables, functions, triggers, grants, and RLS policies in `supabase/schemas/` (Supabase declarative schemas). This is the source of truth: edit it, don't hand-write schema migrations.
@@ -30,10 +35,13 @@ Define tables, functions, triggers, grants, and RLS policies in `supabase/schema
 - Generate a migration with `bunx supabase db schema declarative sync -f <name> --no-apply`, review it, then run `bunx supabase migration up` and regenerate `src/lib/database.types.ts` (see the README).
 - Don't use `supabase db diff` (it ignores the schema files) or `db schema declarative generate` (it overwrites them).
 - Data changes (DML) aren't captured. Put those in a migration from `bunx supabase migration new <name>`.
+- Supabase CLI commands use the local database unless you add `--remote`. Ask the user before you change the hosted one.
 - Every new table in `public` needs RLS enabled, `revoke all ... from anon, authenticated`, and only the grants the app uses.
 
 ## Project conventions
 
+- Never put a secret in an `EXPO_PUBLIC_` variable: they ship inside the app. Calls that need a secret go in an Edge Function.
+- Register new screens in `src/app/_layout.tsx`, inside the group for signed-in users.
 - Every string the app shows goes in `src/lib/locales`, in every language there.
 - Crash reports and analytics go through `src/lib/monitoring.ts`.
 - Storage buckets are created in a hand-written migration; their policies go in `supabase/schemas/`.

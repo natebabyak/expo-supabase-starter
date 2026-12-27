@@ -81,4 +81,4 @@ if (!existsSync(".env")) {
 }
 
 console.log(`Done. ${name} is ${id}, with the URL scheme ${scheme}://
-Next: see "Connect Supabase" in README.md.`);
+Next: see "Quick start" in README.md.`);

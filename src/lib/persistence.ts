@@ -21,7 +21,7 @@ export const persister: typeof storagePersister = {
 };
 
 /** The first part of the query keys that are saved. */
-const SAVED = new Set(["notes", "profile"]);
+const SAVED = new Set(["profile"]);
 
 export const persistOptions: Omit<PersistQueryClientOptions, "queryClient"> = {
   persister,

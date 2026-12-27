@@ -5,7 +5,7 @@ import { t } from "@/lib/i18n";
 export default function HomeLayout() {
   return (
     <Stack>
-      <Stack.Screen name="index" options={{ title: t.notes.tab }} />
+      <Stack.Screen name="index" options={{ title: t.home.tab }} />
     </Stack>
   );
 }

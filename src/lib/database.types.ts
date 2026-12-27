@@ -19,34 +19,6 @@ export type Database = {
         };
         Relationships: [];
       };
-      notes: {
-        Row: {
-          body: string;
-          created_at: string;
-          id: string;
-          title: string;
-          updated_at: string;
-          user_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          body?: string;
-          created_at?: string;
-          id?: string;
-          title: string;
-          updated_at?: string;
-          user_id?: string;
-        };
-        Update: {
-          body?: string;
-          created_at?: string;
-          id?: string;
-          title?: string;
-          updated_at?: string;
-          user_id?: string;
-        };
-        Relationships: [];
-      };
       profiles: {
         Row: {
           avatar_path: string | null;

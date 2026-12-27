@@ -78,7 +78,6 @@ function RootNavigator() {
     <Stack screenOptions={{ headerBackButtonDisplayMode: "minimal" }}>
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="notes/[id]" />
         <Stack.Screen name="edit-profile" options={{ title: t.profile.edit }} />
       </Stack.Protected>
 

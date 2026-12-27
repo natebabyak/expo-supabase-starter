@@ -16,7 +16,7 @@ module.exports = ({ config }) => {
   const withId = (value, separator) => (variant ? `${value}${separator}${variant.id}` : value);
 
   const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
-  // Universal links and app links. See docs/universal-links.md.
+  // Universal links and app links. See the README.
   const domain = process.env.EXPO_PUBLIC_LINK_DOMAIN;
   // Written to app.json by `eas init`.
   const projectId = config.extra?.eas?.projectId;

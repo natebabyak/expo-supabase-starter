@@ -17,7 +17,7 @@ export function reportError(error: unknown) {
   Observe.reportError(error);
 }
 
-/** Names look like "note.created". Don't put personal data in the attributes. */
+/** Names look like "profile.saved". Don't put personal data in the attributes. */
 export function logEvent(name: string, attributes?: Record<string, string | number | boolean>) {
   Observe.logEvent(name, { attributes });
 }
